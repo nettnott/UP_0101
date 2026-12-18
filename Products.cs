@@ -33,6 +33,7 @@ namespace UP_0101
         public int QuantityOnStock { get; set; }
         public string Description { get; set; }
         public string Image { get; set; }
+        public string Name { get; set; }
     
         public virtual AvaliableSizes AvaliableSizes { get; set; }
         public virtual Producers Producers { get; set; }

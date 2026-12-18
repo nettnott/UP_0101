@@ -1,17 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace UP_0101.pages
 {
@@ -26,8 +18,19 @@ namespace UP_0101.pages
         public ProductsPage()
         {
             InitializeComponent();
-            _all = Core.Context.Products.ToList();
-            LoadManufacturers();
+            try
+            {
+                _all = Core.Context.Products.ToList();
+            }
+            catch (Exception ex)
+            {
+                // Если БД недоступна — сообщаем и показываем пустой список
+                MessageBox.Show("Не удалось загрузить товары из базы данных.\n" + ex.Message,
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                _all = new List<Products>();
+            }
+
+            LoadSuppliers();
             ToolsPanel.Visibility = Core.CanSearch ? Visibility.Visible : Visibility.Collapsed;
             AddProductButton.Visibility = Core.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
             OrdersButton.Visibility = Core.CanOrders ? Visibility.Visible : Visibility.Collapsed;
@@ -35,63 +38,52 @@ namespace UP_0101.pages
         }
 
         /// <summary>
-        /// Заполняет ComboBox ManufacturerFilterCombo списком производителей из БД.
-        /// Первый элемент всегда "Все производители" с Tag = null для сброса фильтра.
+        /// Заполняет SupplierFilterCombo поставщиками из БД.
+        /// Первый элемент "Все поставщики" (Tag = null) — сброс фильтра.
         /// </summary>
-        private void LoadManufacturers()
+        private void LoadSuppliers()
         {
-            var manufacturers = Core.Context.Manufacturers.OrderBy(m => m.Name).ToList();
-
-            ManufacturerFilterCombo.Items.Clear();
-
-            ManufacturerFilterCombo.Items.Add(new ComboBoxItem
-            {
-                Content = "Все производители",
-                Tag = null
-            });
-
-            foreach (var manufacturer in manufacturers)
-            {
-                ManufacturerFilterCombo.Items.Add(new ComboBoxItem
-                {
-                    Content = manufacturer.Name,
-                    Tag = manufacturer.ID
-                });
-            }
-
-            ManufacturerFilterCombo.SelectedIndex = 0;
+            var suppliers = Core.Context.Suppliers.OrderBy(s => s.Name).ToList();
+            SupplierFilterCombo.Items.Clear();
+            SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = "Все поставщики", Tag = null });
+            foreach (var s in suppliers)
+                SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = s.Name, Tag = s.Id });
+            SupplierFilterCombo.SelectedIndex = 0;
         }
 
-
         /// <summary>
-        /// Фильтр + поиск + сортировка.
+        /// Фильтр + поиск + сортировка применяются совместно.
         /// </summary>
         private void ApplyView()
         {
             IEnumerable<Products> view = _all;
 
-            if (ManufacturerFilterCombo.SelectedItem is ComboBoxItem selectedManufacturer && selectedManufacturer.Tag != null)
+            // Фильтр по поставщику
+            if (SupplierFilterCombo.SelectedItem is ComboBoxItem sel && sel.Tag != null)
             {
-                int manufacturerId = (int)selectedManufacturer.Tag;
-                view = view.Where(p => p.ManufacturerID == manufacturerId);
+                int supplierId = (int)sel.Tag;
+                view = view.Where(p => p.SupplierId == supplierId);
             }
 
+            // Поиск по всем текстовым полям
             string q = SearchBox.Text.Trim().ToLower();
             if (q.Length > 0)
             {
                 view = view.Where(p =>
-                    (p.ItemNumber != null && p.ItemNumber.ToLower().Contains(q)) ||
+                    (p.Article != null && p.Article.ToLower().Contains(q)) ||
                     (p.Name != null && p.Name.ToLower().Contains(q)) ||
                     (p.Description != null && p.Description.ToLower().Contains(q)) ||
-                    (p.Categories != null && p.Categories.Name != null && p.Categories.Name.ToLower().Contains(q)) ||
-                    (p.Manufacturers != null && p.Manufacturers.Name != null && p.Manufacturers.Name.ToLower().Contains(q)) ||
-                    (p.Providers != null && p.Providers.Name != null && p.Providers.Name.ToLower().Contains(q)) ||
-                    (p.UnitsOfMeasurement != null && p.UnitsOfMeasurement.Name != null && p.UnitsOfMeasurement.Name.ToLower().Contains(q)));
+                    (p.ProductCategories?.Name?.ToLower().Contains(q) ?? false) ||
+                    (p.Producers?.Name?.ToLower().Contains(q) ?? false) ||
+                    (p.Suppliers?.Name?.ToLower().Contains(q) ?? false) ||
+                    (p.ProductTypes?.Name?.ToLower().Contains(q) ?? false) ||
+                    (p.SizeRanges?.Range?.ToLower().Contains(q) ?? false));
             }
 
+            // Сортировка (направление сохраняется при поиске и фильтрации)
             switch (SortCombo.SelectedIndex)
             {
-                case 1: view = _ascending ? view.OrderBy(p => p.QuantityInStock) : view.OrderByDescending(p => p.QuantityInStock); break;
+                case 1: view = _ascending ? view.OrderBy(p => p.QuantityOnStock) : view.OrderByDescending(p => p.QuantityOnStock); break;
                 case 2: view = _ascending ? view.OrderBy(p => p.Price) : view.OrderByDescending(p => p.Price); break;
                 case 3: view = _ascending ? view.OrderBy(p => p.Discount) : view.OrderByDescending(p => p.Discount); break;
             }
@@ -99,32 +91,13 @@ namespace UP_0101.pages
             ProductsList.ItemsSource = view.ToList();
         }
 
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            ApplyView();
-        }
-        private void SortCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded)
-            {
-                ApplyView();
-            }
-        }
-        private void FilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded)
-            {
-                ApplyView();
-            }
-        }
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyView();
 
-        private void ManufacturerFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded)
-            {
-                ApplyView();
-            }
-        }
+        private void SortCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        { if (IsLoaded) ApplyView(); }
+
+        private void SupplierFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        { if (IsLoaded) ApplyView(); }
 
         private void DirectionButton_Click(object sender, RoutedEventArgs e)
         {
@@ -138,32 +111,18 @@ namespace UP_0101.pages
         /// </summary>
         private void ProductsList_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (!Core.IsAdmin)
-            {
-                return;
-            }
+            if (!Core.IsAdmin) return;
             if (ProductsList.SelectedItem is Products p)
-            {
-                ((MainWindow)Application.Current.MainWindow).ShowProductEdit(p.ID);
-            }
+                ((MainWindow)Application.Current.MainWindow).ShowProductEdit(p.Id);
         }
 
         private void AddProductButton_Click(object sender, RoutedEventArgs e)
-        {
-            ((MainWindow)Application.Current.MainWindow).ShowProductEdit(null);
-        }
+            => ((MainWindow)Application.Current.MainWindow).ShowProductEdit(null);
 
         private void OrdersButton_Click(object sender, RoutedEventArgs e)
-        {
-            ((MainWindow)Application.Current.MainWindow).ShowOrders();
-        }
+            => ((MainWindow)Application.Current.MainWindow).ShowOrders();
 
-        /// <summary>
-        /// Возврат к предыдущему действию.
-        /// </summary>
         private void BackButton_Click(object sender, RoutedEventArgs e)
-        {
-            ((MainWindow)Application.Current.MainWindow).ShowLogin();
-        }
+            => ((MainWindow)Application.Current.MainWindow).ShowLogin();
     }
 }

@@ -1,25 +1,16 @@
-﻿using Microsoft.Win32;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using UP_0101.services;
 
 namespace UP_0101.pages
 {
     /// <summary>
     /// Форма добавления/редактирования товара (только администратор).
+    /// Форма открывается внутри одного Frame, поэтому два окна редактирования открыть нельзя.
     /// </summary>
     public partial class ProductEditPage : Page
     {
@@ -33,8 +24,9 @@ namespace UP_0101.pages
 
             if (productId == null)
             {
+                // Добавление: ID не показываем, БД выдаст его сама (identity)
                 DeleteButton.Visibility = Visibility.Collapsed;
-                PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
+                PhotoPreview.Source = (Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                     .Convert(null, null, null, null);
                 return;
             }
@@ -42,12 +34,8 @@ namespace UP_0101.pages
             _product = Core.Context.Products.Find(productId.Value);
             if (_product == null)
             {
-                MessageBox.Show(
-                    "Товар не найден в базе данных.",
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                    );
+                MessageBox.Show("Товар не найден в базе данных.", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
                 ((MainWindow)Application.Current.MainWindow).ShowProducts();
                 return;
             }
@@ -59,14 +47,16 @@ namespace UP_0101.pages
             ArticleBox.Text = _product.Article;
             NameBox.Text = _product.Name;
             DescriptionBox.Text = _product.Description;
-            CategoryCombo.SelectedValue = _product.ProductCategories.Id;
-            ManufacturerCombo.SelectedValue = _product.ProducerId;
-            ProviderCombo.SelectedValue = _product.SupplierId;
-            //UnitCombo.SelectedValue = _product.UnitID;
+            CategoryCombo.SelectedValue = _product.ProductCategoryId;
+            ProducerCombo.SelectedValue = _product.ProducerId;
+            SupplierCombo.SelectedValue = _product.SupplierId;
+            TypeCombo.SelectedValue = _product.ProductTypeId;
+            SizeRangeCombo.SelectedValue = _product.SizeRangeId;
+            SizeCombo.SelectedValue = _product.AvaliableSizesId;
             PriceBox.Text = _product.Price.ToString(CultureInfo.InvariantCulture);
             QuantityBox.Text = _product.QuantityOnStock.ToString();
-            DiscountBox.Text = _product.Discount.ToString(CultureInfo.InvariantCulture);
-            PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
+            DiscountBox.Text = _product.Discount.ToString();
+            PhotoPreview.Source = (Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                 .Convert(_product.Image, null, null, null);
         }
 
@@ -76,18 +66,20 @@ namespace UP_0101.pages
         private void LoadDictionaries()
         {
             CategoryCombo.ItemsSource = Core.Context.ProductCategories.ToList();
-            ManufacturerCombo.ItemsSource = Core.Context.Producers.ToList();
-            ProviderCombo.ItemsSource = Core.Context.Suppliers.ToList();
-            //UnitCombo.ItemsSource = Core.Context.UnitsOfMeasurement.ToList();
+            ProducerCombo.ItemsSource = Core.Context.Producers.ToList();
+            SupplierCombo.ItemsSource = Core.Context.Suppliers.ToList();
+            TypeCombo.ItemsSource = Core.Context.ProductTypes.ToList();
+            SizeRangeCombo.ItemsSource = Core.Context.SizeRanges.ToList();
+            SizeCombo.ItemsSource = Core.Context.AvaliableSizes.OrderBy(s => s.Size).ToList();
         }
 
         private void PickImage_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog { Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
-            if (dialog.ShowDialog() != true)
-                return;
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            { Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
+            if (dialog.ShowDialog() != true) return;
             _newImagePath = dialog.FileName;
-            PhotoPreview.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(_newImagePath));
+            PhotoPreview.Source = new Media.Imaging.BitmapImage(new Uri(_newImagePath));
         }
 
         /// <summary>
@@ -97,24 +89,19 @@ namespace UP_0101.pages
         {
             var errors = new StringBuilder();
 
-            if (string.IsNullOrWhiteSpace(ArticleBox.Text))
-                errors.AppendLine("• не заполнен артикул");
-            if (string.IsNullOrWhiteSpace(NameBox.Text))
-                errors.AppendLine("• не заполнено наименование");
-            if (string.IsNullOrWhiteSpace(DescriptionBox.Text))
-                errors.AppendLine("• не заполнено описание");
-            if (CategoryCombo.SelectedValue == null)
-                errors.AppendLine("• не выбрана категория");
-            if (ManufacturerCombo.SelectedValue == null)
-                errors.AppendLine("• не выбран производитель");
-            if (ProviderCombo.SelectedValue == null)
-                errors.AppendLine("• не выбран поставщик");
-            if (UnitCombo.SelectedValue == null)
-                errors.AppendLine("• не выбрана единица измерения");
+            if (string.IsNullOrWhiteSpace(ArticleBox.Text)) errors.AppendLine("• не заполнен артикул");
+            if (string.IsNullOrWhiteSpace(NameBox.Text)) errors.AppendLine("• не заполнено наименование");
+            if (string.IsNullOrWhiteSpace(DescriptionBox.Text)) errors.AppendLine("• не заполнено описание");
+            if (CategoryCombo.SelectedValue == null) errors.AppendLine("• не выбрана категория");
+            if (ProducerCombo.SelectedValue == null) errors.AppendLine("• не выбран производитель");
+            if (SupplierCombo.SelectedValue == null) errors.AppendLine("• не выбран поставщик");
+            if (TypeCombo.SelectedValue == null) errors.AppendLine("• не выбран тип товара");
+            if (SizeRangeCombo.SelectedValue == null) errors.AppendLine("• не выбран размерный ряд");
+            if (SizeCombo.SelectedValue == null) errors.AppendLine("• не выбран размер");
 
             string article = ArticleBox.Text.Trim();
             int currentId = _product?.Id ?? 0;
-
+            // Защита от дубликата артикула
             if (article.Length > 0 && Core.Context.Products.Any(p => p.Article == article && p.Id != currentId))
                 errors.AppendLine("• товар с таким артикулом уже существует");
 
@@ -122,17 +109,14 @@ namespace UP_0101.pages
                 errors.AppendLine("• цена должна быть числом (можно с копейками) и не отрицательной");
             if (!int.TryParse(QuantityBox.Text.Trim(), out int quantity) || quantity < 0)
                 errors.AppendLine("• количество должно быть целым неотрицательным числом");
-            if (!TryParseDecimal(DiscountBox.Text, out decimal discount) || discount < 0 || discount > 100)
-                errors.AppendLine("• скидка должна быть числом от 0 до 100");
+            // Скидка в новой БД — целое число
+            if (!int.TryParse(DiscountBox.Text.Trim(), out int discount) || discount < 0 || discount > 100)
+                errors.AppendLine("• скидка должна быть целым числом от 0 до 100");
 
             if (errors.Length > 0)
             {
-                MessageBox.Show(
-                    "Исправьте ошибки в форме:\n" + errors,
-                    "Ошибка ввода",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                    );
+                MessageBox.Show("Исправьте ошибки в форме:\n" + errors, "Ошибка ввода",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -140,30 +124,37 @@ namespace UP_0101.pages
             product.Article = article;
             product.Name = NameBox.Text.Trim();
             product.Description = DescriptionBox.Text.Trim();
-            product.CategoryID = (int)CategoryCombo.SelectedValue;
-            product.ManufacturerID = (int)ManufacturerCombo.SelectedValue;
-            product.ProviderID = (int)ProviderCombo.SelectedValue;
-            product.UnitID = (int)UnitCombo.SelectedValue;
+            product.ProductCategoryId = (int)CategoryCombo.SelectedValue;
+            product.ProducerId = (int)ProducerCombo.SelectedValue;
+            product.SupplierId = (int)SupplierCombo.SelectedValue;
+            product.ProductTypeId = (int)TypeCombo.SelectedValue;
+            product.SizeRangeId = (int)SizeRangeCombo.SelectedValue;
+            product.AvaliableSizesId = (int)SizeCombo.SelectedValue;
             product.Price = price;
-            product.QuantityInStock = quantity;
+            product.QuantityOnStock = quantity;
             product.Discount = discount;
 
+            // При замене фото старое удаляем из папки
             if (!string.IsNullOrEmpty(_newImagePath))
             {
                 ImageService.DeleteImage(product.Image);
                 product.Image = ImageService.SaveResizedImage(_newImagePath);
             }
 
-            if (_product == null)
-                Core.Context.Products.Add(product);
-            Core.Context.SaveChanges();
+            try
+            {
+                if (_product == null) Core.Context.Products.Add(product);
+                Core.Context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось сохранить товар.\n" + ex.Message, "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
 
-            MessageBox.Show(
-                "Товар сохранён в базе данных.",
-                "Информация",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-                );
+            MessageBox.Show("Товар сохранён в базе данных.", "Информация",
+                MessageBoxButton.OK, MessageBoxImage.Information);
             ((MainWindow)Application.Current.MainWindow).ShowProducts();
         }
 
@@ -175,49 +166,43 @@ namespace UP_0101.pages
                 NumberStyles.Number, CultureInfo.InvariantCulture, out value);
 
         /// <summary>
-        /// Удаление товара: товар в заказе удалить нельзя.
+        /// Удаление товара: товар, участвующий в заказах, удалить нельзя.
         /// </summary>
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(
-                "Удалить товар безвозвратно?",
-                "Подтверждение удаления",
-                 MessageBoxButton.YesNo,
-                 MessageBoxImage.Warning
-                 ) != MessageBoxResult.Yes)
-            {
+            if (MessageBox.Show("Удалить товар безвозвратно?", "Подтверждение удаления",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
-            }
 
-            if (Core.Context.OrderProducts.Any(po => po.ProductID == _product.ID))
+            if (Core.Context.ProductsOrders.Any(po => po.ProductId == _product.Id))
             {
                 MessageBox.Show(
                     "Товар присутствует в заказе и не может быть удалён. " +
-                    "Сначала удалите заказы с этим товаром.",
-                    "Запрет удаления",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning
-                    );
+                    "Сначала удалите заказы с этим товаром.", "Запрет удаления",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var product = Core.Context.Products.Find(_product.Id);
-            ImageService.DeleteImage(product.Image);
-            Core.Context.Products.Remove(product);
-            Core.Context.SaveChanges();
+            try
+            {
+                var product = Core.Context.Products.Find(_product.Id);
+                ImageService.DeleteImage(product.Image);
+                Core.Context.Products.Remove(product);
+                Core.Context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось удалить товар.\n" + ex.Message, "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
 
-            MessageBox.Show(
-                "Товар удалён.",
-                "Информация",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-                );
+            MessageBox.Show("Товар удалён.", "Информация",
+                MessageBoxButton.OK, MessageBoxImage.Information);
             ((MainWindow)Application.Current.MainWindow).ShowProducts();
         }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)
-        {
-            ((MainWindow)Application.Current.MainWindow).ShowProducts();
-        }
+            => ((MainWindow)Application.Current.MainWindow).ShowProducts();
     }
 }
