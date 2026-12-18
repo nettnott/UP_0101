@@ -7,7 +7,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <!-- Все стили вынесены в отдельный словарь -->
-                <ResourceDictionary Source="styles/Styles.xaml"/>
+                <ResourceDictionary Source="/styles/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

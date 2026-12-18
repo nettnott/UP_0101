@@ -1,0 +1,24 @@
+﻿<Page x:Class="UP_0101.pages.OrdersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:UP_0101.pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="OrdersPage"
+      Background="{StaticResource MainBackgroundBrush}">
+
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Список заказов" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+            <Button Content="Назад" Style="{StaticResource SecondaryButton}" Click="BackButton_Click" Margin="20,0,0,0" VerticalAlignment="Center"/>
+            <Button x:Name="AddOrderButton" Content="Добавить заказ" Style="{StaticResource AccentButton}" Click="AddOrderButton_Click" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <ListBox x:Name="OrdersList" ItemTemplate="{StaticResource OrderItemTemplate}"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 MouseLeftButtonUp="OrdersList_MouseLeftButtonUp"/>
+    </DockPanel>
+</Page>

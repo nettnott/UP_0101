@@ -5,8 +5,19 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UP_0101"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+        Title="ООО «СтройМатериалы» — Вход" Height="760" Width="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource MainBackgroundBrush}">
+    <DockPanel>
+        <!-- Хедер: ФИО пользователя в правом верхнем углу -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource SecondaryBrush}" Height="46" x:Name="HeaderPanel" Visibility="Collapsed">
+            <DockPanel Margin="14,0">
+                <Button DockPanel.Dock="Right" Content="Выход" Style="{StaticResource AccentButton}" Click="LogoutButton_Click"/>
+                <TextBlock DockPanel.Dock="Right" x:Name="UserFioText" Foreground="White" FontSize="15" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock Text="ООО «СтройМатериалы»" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <!-- Все страницы открываются в этом Frame -->
+        <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
+    </DockPanel>
 </Window>
