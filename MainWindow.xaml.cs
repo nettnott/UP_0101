@@ -12,17 +12,85 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using UP_0101.pages;
 
 namespace UP_0101
 {
     /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
+    /// Главное окно: хедер с ФИО и навигация страниц через Frame.
     /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
         {
             InitializeComponent();
+            ShowLogin();
         }
+
+        /// <summary>
+        /// Окно входа — первое, что видит пользователь.
+        /// </summary>
+        public void ShowLogin()
+        {
+            Core.CurrentUser = null;
+            HeaderPanel.Visibility = Visibility.Collapsed;
+            Title = "ООО «СтройМатериалы» — Вход";
+            MainFrame.Navigate(new LoginPage());
+        }
+
+        /// <summary>
+        /// Список товаров.
+        /// </summary>
+        public void ShowProducts()
+        {
+            UpdateHeader();
+            Title = "ООО «СтройМатериалы» — Список товаров";
+            MainFrame.Navigate(new ProductsPage());
+        }
+
+        /// <summary>
+        /// Форма товара: null = добавление, иначе редактирование.
+        /// </summary>
+        public void ShowProductEdit(int? id)
+        {
+            UpdateHeader();
+            Title = id == null ? "ООО «СтройМатериалы» — Добавление товара" : "ООО «СтройМатериалы» — Редактирование товара";
+            MainFrame.Navigate(new ProductEditPage(id));
+        }
+
+        /// <summary>
+        /// Список заказов.
+        /// </summary>
+        public void ShowOrders()
+        {
+            UpdateHeader();
+            Title = "ООО «СтройМатериалы» — Список заказов";
+            MainFrame.Navigate(new OrdersPage());
+        }
+
+        /// <summary>
+        /// Форма заказа.
+        /// </summary>
+        public void ShowOrderEdit(int? id)
+        {
+            UpdateHeader();
+            Title = id == null ? "ООО «СтройМатериалы» — Добавление заказа" : "ООО «СтройМатериалы» — Редактирование заказа";
+            MainFrame.Navigate(new OrderEditPage(id));
+        }
+
+        /// <summary>
+        /// ФИО и роль в правом верхнем углу.
+        /// </summary>
+        private void UpdateHeader()
+        {
+            HeaderPanel.Visibility = Visibility.Visible;
+            UserFioText.Text = $"{Core.CurrentUser?.FullName} ({Core.RoleName})";
+        }
+
+        /// <summary>
+        /// Выход на главный экран — окно входа.
+        /// </summary>
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+            => ShowLogin();
     }
 }

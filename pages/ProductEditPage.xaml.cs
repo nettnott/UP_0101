@@ -53,18 +53,18 @@ namespace UP_0101.pages
             }
 
             TitleText.Text = "Редактирование товара";
-            IdText.Text = $"ID товара: {_product.ID} (только для чтения)";
+            IdText.Text = $"ID товара: {_product.Id} (только для чтения)";
             IdText.Visibility = Visibility.Visible;
 
-            ArticleBox.Text = _product.ItemNumber;
+            ArticleBox.Text = _product.Article;
             NameBox.Text = _product.Name;
             DescriptionBox.Text = _product.Description;
-            CategoryCombo.SelectedValue = _product.CategoryID;
-            ManufacturerCombo.SelectedValue = _product.ManufacturerID;
-            ProviderCombo.SelectedValue = _product.ProviderID;
-            UnitCombo.SelectedValue = _product.UnitID;
+            CategoryCombo.SelectedValue = _product.ProductCategories.Id;
+            ManufacturerCombo.SelectedValue = _product.ProducerId;
+            ProviderCombo.SelectedValue = _product.SupplierId;
+            //UnitCombo.SelectedValue = _product.UnitID;
             PriceBox.Text = _product.Price.ToString(CultureInfo.InvariantCulture);
-            QuantityBox.Text = _product.QuantityInStock.ToString();
+            QuantityBox.Text = _product.QuantityOnStock.ToString();
             DiscountBox.Text = _product.Discount.ToString(CultureInfo.InvariantCulture);
             PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                 .Convert(_product.Image, null, null, null);
@@ -75,10 +75,10 @@ namespace UP_0101.pages
         /// </summary>
         private void LoadDictionaries()
         {
-            CategoryCombo.ItemsSource = Core.Context.Categories.ToList();
-            ManufacturerCombo.ItemsSource = Core.Context.Manufacturers.ToList();
-            ProviderCombo.ItemsSource = Core.Context.Providers.ToList();
-            UnitCombo.ItemsSource = Core.Context.UnitsOfMeasurement.ToList();
+            CategoryCombo.ItemsSource = Core.Context.ProductCategories.ToList();
+            ManufacturerCombo.ItemsSource = Core.Context.Producers.ToList();
+            ProviderCombo.ItemsSource = Core.Context.Suppliers.ToList();
+            //UnitCombo.ItemsSource = Core.Context.UnitsOfMeasurement.ToList();
         }
 
         private void PickImage_Click(object sender, RoutedEventArgs e)
@@ -113,9 +113,9 @@ namespace UP_0101.pages
                 errors.AppendLine("• не выбрана единица измерения");
 
             string article = ArticleBox.Text.Trim();
-            int currentId = _product?.ID ?? 0;
+            int currentId = _product?.Id ?? 0;
 
-            if (article.Length > 0 && Core.Context.Products.Any(p => p.ItemNumber == article && p.ID != currentId))
+            if (article.Length > 0 && Core.Context.Products.Any(p => p.Article == article && p.Id != currentId))
                 errors.AppendLine("• товар с таким артикулом уже существует");
 
             if (!TryParseDecimal(PriceBox.Text, out decimal price) || price < 0)
@@ -137,7 +137,7 @@ namespace UP_0101.pages
             }
 
             var product = _product ?? new Products();
-            product.ItemNumber = article;
+            product.Article = article;
             product.Name = NameBox.Text.Trim();
             product.Description = DescriptionBox.Text.Trim();
             product.CategoryID = (int)CategoryCombo.SelectedValue;
@@ -201,7 +201,7 @@ namespace UP_0101.pages
                 return;
             }
 
-            var product = Core.Context.Products.Find(_product.ID);
+            var product = Core.Context.Products.Find(_product.Id);
             ImageService.DeleteImage(product.Image);
             Core.Context.Products.Remove(product);
             Core.Context.SaveChanges();
