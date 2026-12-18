@@ -66,6 +66,7 @@
     <Compile Include="AvaliableSizes.cs">
       <DependentUpon>ShoeShopDBModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="OrderPosition.cs" />
     <Compile Include="Orders.cs">
       <DependentUpon>ShoeShopDBModel.tt</DependentUpon>
     </Compile>
@@ -90,6 +91,7 @@
     <Compile Include="Roles.cs">
       <DependentUpon>ShoeShopDBModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="services\ImageService.cs" />
     <Compile Include="ShoeShopDBModel.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -176,7 +178,6 @@
   <ItemGroup>
     <Folder Include="db\" />
     <Folder Include="pages\" />
-    <Folder Include="services\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="images\1.png">
