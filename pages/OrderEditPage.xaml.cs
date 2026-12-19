@@ -12,10 +12,8 @@ namespace UP_0101.pages
     /// </summary>
     public partial class OrderEditPage : Page
     {
-        /// <summary>Редактируемый заказ из БД. null — если заказ новый.</summary>
         private readonly Orders _order;
 
-        /// <summary>Позиции заказа. Хранятся в памяти и пишутся в БД при сохранении.</summary>
         private readonly ObservableCollection<OrderPosition> _positions =
             new ObservableCollection<OrderPosition>();
 
@@ -25,7 +23,6 @@ namespace UP_0101.pages
         /// </summary>
         public OrderEditPage(int? orderId)
         {
-            // Защита: форма доступна только администратору
             if (!Core.IsAdmin)
             {
                 MessageBox.Show("Добавлять, редактировать и удалять заказы может только администратор.",
@@ -36,7 +33,6 @@ namespace UP_0101.pages
 
             InitializeComponent();
 
-            // Заполняем справочники для выпадающих списков
             StatusCombo.ItemsSource = Core.Context.Statuses.ToList();
             PickupCombo.ItemsSource = Core.Context.PickUpPoints.ToList();
             ProductCombo.ItemsSource = Core.Context.Products.OrderBy(p => p.Article).ToList();
@@ -44,7 +40,6 @@ namespace UP_0101.pages
 
             if (orderId == null)
             {
-                // Новый заказ: даты по умолчанию, кнопку удаления прячем
                 TitleText.Text = "Новый заказ";
                 DeleteButton.Visibility = Visibility.Collapsed;
                 OrderDatePicker.SelectedDate = DateTime.Today;
@@ -52,7 +47,6 @@ namespace UP_0101.pages
                 return;
             }
 
-            // Редактирование: подгружаем данные заказа из базы
             _order = Core.Context.Orders.Find(orderId.Value);
             TitleText.Text = "Редактирование заказа";
             StatusCombo.SelectedValue = _order.StatusId;
@@ -60,7 +54,6 @@ namespace UP_0101.pages
             OrderDatePicker.SelectedDate = _order.OrderDate;
             IssueDatePicker.SelectedDate = _order.DeliveryDate;
 
-            // Позиции заказа: товар и количество из таблицы ProductsOrders
             foreach (var po in Core.Context.ProductsOrders
                          .Where(x => x.OrderId == _order.Id).ToList())
             {
@@ -72,7 +65,6 @@ namespace UP_0101.pages
             }
         }
 
-        /// <summary>Кнопка "Добавить" — кладёт выбранный товар в позиции заказа.</summary>
         private void AddPosition_Click(object sender, RoutedEventArgs e)
         {
             if (!(ProductCombo.SelectedItem is Products product))
@@ -82,7 +74,6 @@ namespace UP_0101.pages
                 return;
             }
 
-            // Проверка на дубликат: один товар в заказе — одна строка (первичный ключ)
             if (_positions.Any(p => p.Product?.Id == product.Id))
             {
                 MessageBox.Show($"Товар «{product.Article}» уже есть в заказе.\n" +
@@ -94,14 +85,12 @@ namespace UP_0101.pages
             _positions.Add(new OrderPosition { Product = product, Quantity = "1" });
         }
 
-        /// <summary>Кнопка "Удалить" в строке таблицы — убирает позицию из заказа.</summary>
         private void RemovePosition_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.DataContext is OrderPosition position)
                 _positions.Remove(position);
         }
 
-        /// <summary>Проверка введённых данных. false — если есть ошибки.</summary>
         private bool Validate()
         {
             if (StatusCombo.SelectedValue == null || PickupCombo.SelectedValue == null)
@@ -132,7 +121,6 @@ namespace UP_0101.pages
                 return false;
             }
 
-            // Количество — только целое число больше нуля (защита от букв и отрицательных значений)
             foreach (var position in _positions)
             {
                 if (!int.TryParse(position.Quantity, out int qty) || qty <= 0)
@@ -146,7 +134,6 @@ namespace UP_0101.pages
             return true;
         }
 
-        /// <summary>Кнопка "Сохранить" — записывает заказ и позиции в базу.</summary>
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
             if (!Validate()) return;
@@ -163,7 +150,6 @@ namespace UP_0101.pages
 
                 if (isNew)
                 {
-                    // Кто создал заказ и код выдачи = максимальный + 1
                     order.UserId = Core.CurrentUser?.Id ?? 1;
                     order.PickUpCode = Core.Context.Orders.Any()
                         ? Core.Context.Orders.Max(o => o.PickUpCode) + 1
@@ -171,16 +157,12 @@ namespace UP_0101.pages
                     Core.Context.Orders.Add(order);
                 }
 
-                // Первый SaveChanges: получаем готовый order.Id для нового заказа
                 Core.Context.SaveChanges();
 
-                // Позиции перезаписываем целиком: сначала удаляем старые...
                 foreach (var old in Core.Context.ProductsOrders
                              .Where(x => x.OrderId == order.Id).ToList())
                     Core.Context.ProductsOrders.Remove(old);
 
-                // ...и сохраняем удаление ДО вставки новых строк,
-                // иначе INSERT может опередить DELETE и нарушить первичный ключ
                 Core.Context.SaveChanges();
 
                 foreach (var position in _positions)
@@ -205,11 +187,9 @@ namespace UP_0101.pages
             MessageBox.Show("Заказ сохранён.", "Информация",
                 MessageBoxButton.OK, MessageBoxImage.Information);
 
-            // После сохранения возвращаемся на обновлённый список заказов
             ((MainWindow)Application.Current.MainWindow).ShowOrders();
         }
 
-        /// <summary>Кнопка "Удалить заказ" (только в режиме редактирования).</summary>
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             if (MessageBox.Show("Удалить заказ вместе с позициями? Это действие необратимо.",
@@ -219,7 +199,6 @@ namespace UP_0101.pages
 
             try
             {
-                // Сначала удаляем позиции (на них ссылается внешний ключ), потом заказ
                 foreach (var po in Core.Context.ProductsOrders
                              .Where(x => x.OrderId == _order.Id).ToList())
                     Core.Context.ProductsOrders.Remove(po);
@@ -237,7 +216,6 @@ namespace UP_0101.pages
             ((MainWindow)Application.Current.MainWindow).ShowOrders();
         }
 
-        /// <summary>Кнопка "Отмена" — возврат к списку без сохранения.</summary>
         private void CancelButton_Click(object sender, RoutedEventArgs e)
             => ((MainWindow)Application.Current.MainWindow).ShowOrders();
     }
