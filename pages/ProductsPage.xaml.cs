@@ -24,7 +24,6 @@ namespace UP_0101.pages
             }
             catch (Exception ex)
             {
-                // Если БД недоступна — сообщаем и показываем пустой список
                 MessageBox.Show("Не удалось загрузить товары из базы данных.\n" + ex.Message,
                     "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 _all = new List<Products>();
@@ -37,16 +36,11 @@ namespace UP_0101.pages
             ApplyView();
         }
 
-        /// <summary>
-        /// Заполняет SupplierFilterCombo поставщиками из БД.
-        /// Первый элемент "Все поставщики" (Tag = null) — сброс фильтра.
-        /// </summary>
         private void LoadSuppliers()
         {
             var suppliers = Core.Context.Suppliers.OrderBy(s => s.Name).ToList();
 
             SupplierFilterCombo.Items.Clear();
-            // Tag = null означает сброс фильтра
             SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = "Все поставщики", Tag = null });
 
             foreach (var supplier in suppliers)
@@ -55,21 +49,16 @@ namespace UP_0101.pages
             SupplierFilterCombo.SelectedIndex = 0;
         }
 
-        /// <summary>
-        /// Фильтр + поиск + сортировка применяются совместно.
-        /// </summary>
         private void ApplyView()
         {
             IEnumerable<Products> view = _all;
 
-            // Фильтр по поставщику
             if (SupplierFilterCombo.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
                 int supplierId = (int)item.Tag;
                 view = view.Where(p => p.SupplierId == supplierId);
             }
 
-            // Поиск по всем текстовым полям
             string q = SearchBox.Text.Trim().ToLower();
             if (q.Length > 0)
             {
@@ -83,7 +72,6 @@ namespace UP_0101.pages
             }
 
 
-            // Сортировка (направление сохраняется при поиске и фильтрации)
             switch (SortCombo.SelectedIndex)
             {
                 case 1:
@@ -113,9 +101,6 @@ namespace UP_0101.pages
             ApplyView();
         }
 
-        /// <summary>
-        /// Клик по строке — редактирование, доступно только администратору.
-        /// </summary>
         private void ProductsList_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (!Core.IsAdmin) return;

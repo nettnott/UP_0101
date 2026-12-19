@@ -26,7 +26,6 @@ namespace UP_0101.services
             source.UriSource = new Uri(sourcePath);
             source.EndInit();
 
-            // Уменьшаем с сохранением пропорций, чтобы вписать в 300x200
             double scale = Math.Min(300.0 / source.PixelWidth, 200.0 / source.PixelHeight);
             if (scale > 1)
                 scale = 1;

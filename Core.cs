@@ -10,13 +10,9 @@ namespace UP_0101
     {
         public static ShoeShopEntities Context = new ShoeShopEntities();
         public static Users CurrentUser = null;
-
-        // Роль текущего пользователя, "Гость" если не авторизован
         public static string RoleName => CurrentUser?.Roles?.Name ?? "Гость";
         public static bool IsAdmin => RoleName == "Администратор";
         public static bool IsManager => RoleName == "Менеджер";
-
-        // Флаги для доступных действий
         public static bool CanSearch => IsAdmin || IsManager;
         public static bool CanOrders => IsAdmin || IsManager;
     }

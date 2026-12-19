@@ -14,13 +14,8 @@ namespace UP_0101.pages
     {
         private readonly Orders _order;
 
-        private readonly ObservableCollection<OrderPosition> _positions =
-            new ObservableCollection<OrderPosition>();
+        private readonly ObservableCollection<OrderPosition> _positions = new ObservableCollection<OrderPosition>();
 
-        /// <summary>
-        /// orderId == null — добавление нового заказа,
-        /// иначе — редактирование существующего.
-        /// </summary>
         public OrderEditPage(int? orderId)
         {
             if (!Core.IsAdmin)
