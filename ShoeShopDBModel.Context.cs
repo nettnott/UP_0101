@@ -31,6 +31,7 @@ namespace UP_0101
         public virtual DbSet<Producers> Producers { get; set; }
         public virtual DbSet<ProductCategories> ProductCategories { get; set; }
         public virtual DbSet<Products> Products { get; set; }
+        public virtual DbSet<ProductsOrders> ProductsOrders { get; set; }
         public virtual DbSet<ProductTypes> ProductTypes { get; set; }
         public virtual DbSet<Roles> Roles { get; set; }
         public virtual DbSet<SizeRanges> SizeRanges { get; set; }
@@ -38,6 +39,5 @@ namespace UP_0101
         public virtual DbSet<Suppliers> Suppliers { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<Users> Users { get; set; }
-        public virtual DbSet<ProductsOrders> ProductsOrders { get; set; }
     }
 }

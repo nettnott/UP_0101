@@ -26,7 +26,7 @@ namespace UP_0101.pages
             {
                 // Добавление: ID не показываем, БД выдаст его сама (identity)
                 DeleteButton.Visibility = Visibility.Collapsed;
-                PhotoPreview.Source = (Media.ImageSource)new converters.ImageOrPlaceholderConverter()
+                PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                     .Convert(null, null, null, null);
                 return;
             }
@@ -56,7 +56,7 @@ namespace UP_0101.pages
             PriceBox.Text = _product.Price.ToString(CultureInfo.InvariantCulture);
             QuantityBox.Text = _product.QuantityOnStock.ToString();
             DiscountBox.Text = _product.Discount.ToString();
-            PhotoPreview.Source = (Media.ImageSource)new converters.ImageOrPlaceholderConverter()
+            PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                 .Convert(_product.Image, null, null, null);
         }
 
@@ -79,7 +79,7 @@ namespace UP_0101.pages
             { Filter = "Изображения (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
             if (dialog.ShowDialog() != true) return;
             _newImagePath = dialog.FileName;
-            PhotoPreview.Source = new Media.Imaging.BitmapImage(new Uri(_newImagePath));
+            PhotoPreview.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(_newImagePath));
         }
 
         /// <summary>

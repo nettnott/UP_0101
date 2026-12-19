@@ -44,10 +44,14 @@ namespace UP_0101.pages
         private void LoadSuppliers()
         {
             var suppliers = Core.Context.Suppliers.OrderBy(s => s.Name).ToList();
+
             SupplierFilterCombo.Items.Clear();
+            // Tag = null означает сброс фильтра
             SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = "Все поставщики", Tag = null });
-            foreach (var s in suppliers)
-                SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = s.Name, Tag = s.Id });
+
+            foreach (var supplier in suppliers)
+                SupplierFilterCombo.Items.Add(new ComboBoxItem { Content = supplier.Name, Tag = supplier.Id });
+
             SupplierFilterCombo.SelectedIndex = 0;
         }
 
@@ -59,9 +63,9 @@ namespace UP_0101.pages
             IEnumerable<Products> view = _all;
 
             // Фильтр по поставщику
-            if (SupplierFilterCombo.SelectedItem is ComboBoxItem sel && sel.Tag != null)
+            if (SupplierFilterCombo.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
-                int supplierId = (int)sel.Tag;
+                int supplierId = (int)item.Tag;
                 view = view.Where(p => p.SupplierId == supplierId);
             }
 
@@ -70,22 +74,25 @@ namespace UP_0101.pages
             if (q.Length > 0)
             {
                 view = view.Where(p =>
-                    (p.Article != null && p.Article.ToLower().Contains(q)) ||
-                    (p.Name != null && p.Name.ToLower().Contains(q)) ||
-                    (p.Description != null && p.Description.ToLower().Contains(q)) ||
-                    (p.ProductCategories?.Name?.ToLower().Contains(q) ?? false) ||
-                    (p.Producers?.Name?.ToLower().Contains(q) ?? false) ||
-                    (p.Suppliers?.Name?.ToLower().Contains(q) ?? false) ||
-                    (p.ProductTypes?.Name?.ToLower().Contains(q) ?? false) ||
-                    (p.SizeRanges?.Range?.ToLower().Contains(q) ?? false));
+                    (p.Article ?? "").ToLower().Contains(q) ||
+                    (p.Name ?? "").ToLower().Contains(q) ||
+                    (p.Description ?? "").ToLower().Contains(q) ||
+                    (p.ProductCategories?.Name ?? "").ToLower().Contains(q) ||
+                    (p.Producers?.Name ?? "").ToLower().Contains(q) ||
+                    (p.Suppliers?.Name ?? "").ToLower().Contains(q));
             }
+
 
             // Сортировка (направление сохраняется при поиске и фильтрации)
             switch (SortCombo.SelectedIndex)
             {
-                case 1: view = _ascending ? view.OrderBy(p => p.QuantityOnStock) : view.OrderByDescending(p => p.QuantityOnStock); break;
-                case 2: view = _ascending ? view.OrderBy(p => p.Price) : view.OrderByDescending(p => p.Price); break;
-                case 3: view = _ascending ? view.OrderBy(p => p.Discount) : view.OrderByDescending(p => p.Discount); break;
+                case 1:
+                    view = _ascending ? view.OrderBy(p => p.QuantityOnStock) : view.OrderByDescending(p => p.QuantityOnStock); break;
+
+                case 2: 
+                    view = _ascending ? view.OrderBy(p => p.Price) : view.OrderByDescending(p => p.Price); break;
+                case 3: 
+                    view = _ascending ? view.OrderBy(p => p.Discount) : view.OrderByDescending(p => p.Discount); break;
             }
 
             ProductsList.ItemsSource = view.ToList();

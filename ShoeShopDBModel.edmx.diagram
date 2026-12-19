@@ -4,21 +4,21 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="b9b44d7ed9b44c82a7224a392e0b4f8c" Name="Diagram1" ZoomLevel="64">
+      <Diagram DiagramId="746f305f7e7740fda22b7fd8b7eeb6de" Name="Diagram1">
         <EntityTypeShape EntityType="ShoeShopModel.AvaliableSizes" Width="1.5" PointX="0.75" PointY="2.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Orders" Width="1.5" PointX="3" PointY="21.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.PickUpPoints" Width="1.5" PointX="0.75" PointY="19.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Producers" Width="1.5" PointX="0.75" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Orders" Width="1.5" PointX="3" PointY="20.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.PickUpPoints" Width="1.5" PointX="0.75" PointY="18.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Producers" Width="1.5" PointX="0.75" PointY="6" IsExpanded="true" />
         <EntityTypeShape EntityType="ShoeShopModel.ProductCategories" Width="1.5" PointX="0.75" PointY="8.25" IsExpanded="true" />
         <EntityTypeShape EntityType="ShoeShopModel.Products" Width="1.5" PointX="3" PointY="1.125" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.ProductTypes" Width="1.5" PointX="0.75" PointY="10.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Roles" Width="1.5" PointX="1.5" PointY="27.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.SizeRanges" Width="1.5" PointX="0.75" PointY="12.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Statuses" Width="1.5" PointX="0.75" PointY="21.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Suppliers" Width="1.5" PointX="0.75" PointY="15.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.ProductsOrders" Width="1.5" PointX="5.25" PointY="2.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.ProductTypes" Width="1.5" PointX="0.75" PointY="10.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Roles" Width="1.5" PointX="1.5" PointY="26.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.SizeRanges" Width="1.5" PointX="0.75" PointY="13" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Statuses" Width="1.5" PointX="0.75" PointY="20.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Suppliers" Width="1.5" PointX="0.75" PointY="15.375" IsExpanded="true" />
         <EntityTypeShape EntityType="ShoeShopModel.sysdiagrams" Width="1.5" PointX="5.75" PointY="5.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.Users" Width="1.5" PointX="0.75" PointY="24.125" IsExpanded="true" />
-        <EntityTypeShape EntityType="ShoeShopModel.ProductsOrders" Width="1.5" PointX="5.25" PointY="2.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ShoeShopModel.Users" Width="1.5" PointX="0.75" PointY="23.125" IsExpanded="true" />
         <AssociationConnector Association="ShoeShopModel.FK_Products_AvaliableSizes" ManuallyRouted="false" />
         <AssociationConnector Association="ShoeShopModel.FK_Orders_PickUpPoints" ManuallyRouted="false" />
         <AssociationConnector Association="ShoeShopModel.FK_Orders_Statuses" ManuallyRouted="false" />

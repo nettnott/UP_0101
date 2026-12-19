@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="Хранилище ShoeShopModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="Хранилище ShoeShopModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="AvaliableSizes">
           <Key>
             <PropertyRef Name="Id" />
@@ -64,13 +64,10 @@
           <Property Name="Image" Type="varchar(max)" />
           <Property Name="Name" Type="nvarchar(max)" Nullable="false" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6002: В таблице или представлении "ShoeShop.dbo.ProductsOrders" не определен первичный ключ. Ключ был выведен, а определение таблицы или представления было создано в режиме только для чтения.-->
         <EntityType Name="ProductsOrders">
           <Key>
             <PropertyRef Name="OrderId" />
             <PropertyRef Name="ProductId" />
-            <PropertyRef Name="Quantity" />
           </Key>
           <Property Name="OrderId" Type="int" Nullable="false" />
           <Property Name="ProductId" Type="int" Nullable="false" />
@@ -282,6 +279,7 @@
           <EntitySet Name="Producers" EntityType="Self.Producers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductCategories" EntityType="Self.ProductCategories" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Products" EntityType="Self.Products" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ProductsOrders" EntityType="Self.ProductsOrders" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductTypes" EntityType="Self.ProductTypes" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Roles" EntityType="Self.Roles" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SizeRanges" EntityType="Self.SizeRanges" Schema="dbo" store:Type="Tables" />
@@ -289,13 +287,6 @@
           <EntitySet Name="Suppliers" EntityType="Self.Suppliers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="ProductsOrders" EntityType="Self.ProductsOrders" store:Type="Tables" store:Schema="dbo">
-            <DefiningQuery>SELECT 
-    [ProductsOrders].[OrderId] AS [OrderId], 
-    [ProductsOrders].[ProductId] AS [ProductId], 
-    [ProductsOrders].[Quantity] AS [Quantity]
-    FROM [dbo].[ProductsOrders] AS [ProductsOrders]</DefiningQuery>
-          </EntitySet>
           <AssociationSet Name="FK_Orders_PickUpPoints" Association="Self.FK_Orders_PickUpPoints">
             <End Role="PickUpPoints" EntitySet="PickUpPoints" />
             <End Role="Orders" EntitySet="Orders" />
@@ -345,7 +336,8 @@
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="ShoeShopModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -414,6 +406,7 @@
           <Property Name="QuantityOnStock" Type="Int32" Nullable="false" />
           <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="Image" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Name" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
           <NavigationProperty Name="AvaliableSizes" Relationship="Self.FK_Products_AvaliableSizes" FromRole="Products" ToRole="AvaliableSizes" />
           <NavigationProperty Name="Producers" Relationship="Self.FK_Products_Producers" FromRole="Products" ToRole="Producers" />
           <NavigationProperty Name="ProductCategories" Relationship="Self.FK_Products_ProductCategories" FromRole="Products" ToRole="ProductCategories" />
@@ -421,7 +414,17 @@
           <NavigationProperty Name="SizeRanges" Relationship="Self.FK_Products_SizeRanges" FromRole="Products" ToRole="SizeRanges" />
           <NavigationProperty Name="Suppliers" Relationship="Self.FK_Products_Suppliers" FromRole="Products" ToRole="Suppliers" />
           <NavigationProperty Name="ProductsOrders" Relationship="Self.FK_ProductsOrders_Products" FromRole="Products" ToRole="ProductsOrders" />
-          <Property Name="Name" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="ProductsOrders">
+          <Key>
+            <PropertyRef Name="OrderId" />
+            <PropertyRef Name="ProductId" />
+          </Key>
+          <Property Name="OrderId" Type="Int32" Nullable="false" />
+          <Property Name="ProductId" Type="Int32" Nullable="false" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Orders" Relationship="Self.FK_ProductsOrders_Orders" FromRole="ProductsOrders" ToRole="Orders" />
+          <NavigationProperty Name="Products" Relationship="Self.FK_ProductsOrders_Products" FromRole="ProductsOrders" ToRole="Products" />
         </EntityType>
         <EntityType Name="ProductTypes">
           <Key>
@@ -484,18 +487,6 @@
           <Property Name="Password" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <NavigationProperty Name="Orders" Relationship="Self.FK_Orders_Users" FromRole="Users" ToRole="Orders" />
           <NavigationProperty Name="Roles" Relationship="Self.FK_Users_Roles" FromRole="Users" ToRole="Roles" />
-        </EntityType>
-        <EntityType Name="ProductsOrders">
-          <Key>
-            <PropertyRef Name="OrderId" />
-            <PropertyRef Name="ProductId" />
-            <PropertyRef Name="Quantity" />
-          </Key>
-          <Property Name="OrderId" Type="Int32" Nullable="false" />
-          <Property Name="ProductId" Type="Int32" Nullable="false" />
-          <Property Name="Quantity" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Orders" Relationship="Self.FK_ProductsOrders_Orders" FromRole="ProductsOrders" ToRole="Orders" />
-          <NavigationProperty Name="Products" Relationship="Self.FK_ProductsOrders_Products" FromRole="ProductsOrders" ToRole="Products" />
         </EntityType>
         <Association Name="FK_Products_AvaliableSizes">
           <End Role="AvaliableSizes" Type="Self.AvaliableSizes" Multiplicity="1" />
@@ -648,6 +639,7 @@
           <EntitySet Name="Producers" EntityType="Self.Producers" />
           <EntitySet Name="ProductCategories" EntityType="Self.ProductCategories" />
           <EntitySet Name="Products" EntityType="Self.Products" />
+          <EntitySet Name="ProductsOrders" EntityType="Self.ProductsOrders" />
           <EntitySet Name="ProductTypes" EntityType="Self.ProductTypes" />
           <EntitySet Name="Roles" EntityType="Self.Roles" />
           <EntitySet Name="SizeRanges" EntityType="Self.SizeRanges" />
@@ -655,7 +647,6 @@
           <EntitySet Name="Suppliers" EntityType="Self.Suppliers" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
           <EntitySet Name="Users" EntityType="Self.Users" />
-          <EntitySet Name="ProductsOrders" EntityType="Self.ProductsOrders" />
           <AssociationSet Name="FK_Products_AvaliableSizes" Association="Self.FK_Products_AvaliableSizes">
             <End Role="AvaliableSizes" EntitySet="AvaliableSizes" />
             <End Role="Products" EntitySet="Products" />
@@ -759,7 +750,6 @@
           <EntitySetMapping Name="Products">
             <EntityTypeMapping TypeName="ShoeShopModel.Products">
               <MappingFragment StoreEntitySet="Products">
-                <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="Article" ColumnName="Article" />
                 <ScalarProperty Name="ProductTypeId" ColumnName="ProductTypeId" />
@@ -773,6 +763,16 @@
                 <ScalarProperty Name="QuantityOnStock" ColumnName="QuantityOnStock" />
                 <ScalarProperty Name="Description" ColumnName="Description" />
                 <ScalarProperty Name="Image" ColumnName="Image" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProductsOrders">
+            <EntityTypeMapping TypeName="ShoeShopModel.ProductsOrders">
+              <MappingFragment StoreEntitySet="ProductsOrders">
+                <ScalarProperty Name="OrderId" ColumnName="OrderId" />
+                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -835,15 +835,6 @@
                 <ScalarProperty Name="FullName" ColumnName="FullName" />
                 <ScalarProperty Name="Login" ColumnName="Login" />
                 <ScalarProperty Name="Password" ColumnName="Password" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="ProductsOrders">
-            <EntityTypeMapping TypeName="ShoeShopModel.ProductsOrders">
-              <MappingFragment StoreEntitySet="ProductsOrders">
-                <ScalarProperty Name="OrderId" ColumnName="OrderId" />
-                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
-                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

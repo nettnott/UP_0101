@@ -34,7 +34,7 @@ namespace UP_0101
         {
             Core.CurrentUser = null;
             HeaderPanel.Visibility = Visibility.Collapsed;
-            Title = "ООО «СтройМатериалы» — Вход";
+            Title = "ООО «Обувной магазин» — Вход";
             MainFrame.Navigate(new LoginPage());
         }
 
@@ -44,7 +44,7 @@ namespace UP_0101
         public void ShowProducts()
         {
             UpdateHeader();
-            Title = "ООО «СтройМатериалы» — Список товаров";
+            Title = "ООО «Обувной магазин» — Список товаров";
             MainFrame.Navigate(new ProductsPage());
         }
 
@@ -54,7 +54,7 @@ namespace UP_0101
         public void ShowProductEdit(int? id)
         {
             UpdateHeader();
-            Title = id == null ? "ООО «СтройМатериалы» — Добавление товара" : "ООО «СтройМатериалы» — Редактирование товара";
+            Title = id == null ? "ООО «Обувной магазин» — Добавление товара" : "ООО «Обувной магазин» — Редактирование товара";
             MainFrame.Navigate(new ProductEditPage(id));
         }
 
@@ -64,7 +64,7 @@ namespace UP_0101
         public void ShowOrders()
         {
             UpdateHeader();
-            Title = "ООО «СтройМатериалы» — Список заказов";
+            Title = "ООО «Обувной магазин» — Список заказов";
             MainFrame.Navigate(new OrdersPage());
         }
 
@@ -74,7 +74,7 @@ namespace UP_0101
         public void ShowOrderEdit(int? id)
         {
             UpdateHeader();
-            Title = id == null ? "ООО «СтройМатериалы» — Добавление заказа" : "ООО «СтройМатериалы» — Редактирование заказа";
+            Title = id == null ? "ООО «Обувной магазин» — Добавление заказа" : "ООО «Обувной маагазин» — Редактирование заказа";
             MainFrame.Navigate(new OrderEditPage(id));
         }
 
