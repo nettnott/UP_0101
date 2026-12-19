@@ -24,7 +24,6 @@ namespace UP_0101.pages
 
             if (productId == null)
             {
-                // Добавление: ID не показываем, БД выдаст его сама (identity)
                 DeleteButton.Visibility = Visibility.Collapsed;
                 PhotoPreview.Source = (System.Windows.Media.ImageSource)new converters.ImageOrPlaceholderConverter()
                     .Convert(null, null, null, null);
@@ -60,9 +59,6 @@ namespace UP_0101.pages
                 .Convert(_product.Image, null, null, null);
         }
 
-        /// <summary>
-        /// Выпадающие списки из справочников БД.
-        /// </summary>
         private void LoadDictionaries()
         {
             CategoryCombo.ItemsSource = Core.Context.ProductCategories.ToList();
@@ -101,15 +97,12 @@ namespace UP_0101.pages
 
             string article = ArticleBox.Text.Trim();
             int currentId = _product?.Id ?? 0;
-            // Защита от дубликата артикула
             if (article.Length > 0 && Core.Context.Products.Any(p => p.Article == article && p.Id != currentId))
                 errors.AppendLine("• товар с таким артикулом уже существует");
-
             if (!TryParseDecimal(PriceBox.Text, out decimal price) || price < 0)
                 errors.AppendLine("• цена должна быть числом (можно с копейками) и не отрицательной");
             if (!int.TryParse(QuantityBox.Text.Trim(), out int quantity) || quantity < 0)
                 errors.AppendLine("• количество должно быть целым неотрицательным числом");
-            // Скидка в новой БД — целое число
             if (!int.TryParse(DiscountBox.Text.Trim(), out int discount) || discount < 0 || discount > 100)
                 errors.AppendLine("• скидка должна быть целым числом от 0 до 100");
 
@@ -134,7 +127,6 @@ namespace UP_0101.pages
             product.QuantityOnStock = quantity;
             product.Discount = discount;
 
-            // При замене фото старое удаляем из папки
             if (!string.IsNullOrEmpty(_newImagePath))
             {
                 ImageService.DeleteImage(product.Image);
@@ -158,9 +150,6 @@ namespace UP_0101.pages
             ((MainWindow)Application.Current.MainWindow).ShowProducts();
         }
 
-        /// <summary>
-        /// Разбор числа: принимаем и точку, и запятую.
-        /// </summary>
         private static bool TryParseDecimal(string text, out decimal value)
             => decimal.TryParse(text.Trim().Replace(',', '.'),
                 NumberStyles.Number, CultureInfo.InvariantCulture, out value);

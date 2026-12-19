@@ -27,9 +27,6 @@ namespace UP_0101
             ShowLogin();
         }
 
-        /// <summary>
-        /// Окно входа — первое, что видит пользователь.
-        /// </summary>
         public void ShowLogin()
         {
             Core.CurrentUser = null;
@@ -38,9 +35,6 @@ namespace UP_0101
             MainFrame.Navigate(new LoginPage());
         }
 
-        /// <summary>
-        /// Список товаров.
-        /// </summary>
         public void ShowProducts()
         {
             UpdateHeader();
@@ -48,9 +42,6 @@ namespace UP_0101
             MainFrame.Navigate(new ProductsPage());
         }
 
-        /// <summary>
-        /// Форма товара: null = добавление, иначе редактирование.
-        /// </summary>
         public void ShowProductEdit(int? id)
         {
             UpdateHeader();
@@ -58,9 +49,6 @@ namespace UP_0101
             MainFrame.Navigate(new ProductEditPage(id));
         }
 
-        /// <summary>
-        /// Список заказов.
-        /// </summary>
         public void ShowOrders()
         {
             UpdateHeader();
@@ -68,9 +56,6 @@ namespace UP_0101
             MainFrame.Navigate(new OrdersPage());
         }
 
-        /// <summary>
-        /// Форма заказа.
-        /// </summary>
         public void ShowOrderEdit(int? id)
         {
             UpdateHeader();
@@ -78,18 +63,12 @@ namespace UP_0101
             MainFrame.Navigate(new OrderEditPage(id));
         }
 
-        /// <summary>
-        /// ФИО и роль в правом верхнем углу.
-        /// </summary>
         private void UpdateHeader()
         {
             HeaderPanel.Visibility = Visibility.Visible;
             UserFioText.Text = $"{Core.CurrentUser?.FullName} ({Core.RoleName})";
         }
 
-        /// <summary>
-        /// Выход на главный экран — окно входа.
-        /// </summary>
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
             => ShowLogin();
     }

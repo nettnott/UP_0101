@@ -1,5 +1,4 @@
-﻿<!-- Главное окно: хедер с логотипом, ФИО пользователя и навигация страниц через Frame -->
-<Window x:Class="UP_0101.MainWindow"
+﻿<Window x:Class="UP_0101.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,17 +9,14 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource MainBackgroundBrush}">
     <DockPanel>
-        <!-- Хедер: логотип слева, название, ФИО и кнопка выхода справа -->
         <Border DockPanel.Dock="Top" Background="{StaticResource SecondaryBrush}" Height="56" x:Name="HeaderPanel" Visibility="Collapsed">
             <DockPanel Margin="14,0">
-                <!-- Логотип компании (не искажать пропорции) -->
                 <Image DockPanel.Dock="Left" Source="/images/Icon.png" Height="40" Stretch="Uniform" Margin="0,0,10,0"/>
                 <Button DockPanel.Dock="Right" Content="Выход" Style="{StaticResource AccentButton}" Click="LogoutButton_Click"/>
                 <TextBlock DockPanel.Dock="Right" x:Name="UserFioText" Foreground="White" FontSize="15" VerticalAlignment="Center" Margin="0,0,14,0"/>
                 <TextBlock Text="Обувной магазин" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
-        <!-- Все страницы открываются в этом Frame -->
         <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
     </DockPanel>
 </Window>

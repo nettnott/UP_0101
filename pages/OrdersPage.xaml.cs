@@ -7,9 +7,6 @@ using System.Windows.Input;
 
 namespace UP_0101.pages
 {
-    /// <summary>
-    /// Список заказов: смотрят менеджер и админ, изменяет только админ.
-    /// </summary>
     public partial class OrdersPage : Page
     {
         public OrdersPage()
